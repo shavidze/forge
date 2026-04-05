@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge — Stop Starting From Scratch</title>
+    <meta name="description" content="Claude Code plugin that scans your codebase and generates CLAUDE.md, primitives, agents, skills, and development plans.">
+    <meta property="og:title" content="Forge — Project Scaffolding Engine for Claude Code">
+    <meta property="og:description" content="Scan your codebase, generate your entire .claude/ ecosystem in minutes.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://shavidze.github.io/forge">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --surface: #141416;
+            --border: #23232a;
+            --text: #e4e4e7;
+            --text-muted: #71717a;
+            --accent: #f97316;
+            --accent-dim: #c2410c;
+            --green: #22c55e;
+            --blue: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+        /* Hero */
+        .hero { padding: 80px 0 60px; text-align: center; }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border: 1px solid var(--accent-dim);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--accent);
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        h1 span { color: var(--accent); }
+
+        .hero-sub {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 540px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Install */
+        .install-section {
+            text-align: center;
+            padding: 0 0 60px;
+        }
+
+        .install-cmd {
+            display: inline-block;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 14px;
+            color: var(--accent);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .install-cmd:hover { border-color: var(--accent-dim); }
+        .install-cmd.copied { border-color: var(--green); color: var(--green); }
+
+        /* Section */
+        .section { padding: 60px 0; border-top: 1px solid var(--border); }
+        h2 { font-size: 24px; margin-bottom: 8px; font-weight: 600; }
+        .section-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 32px; }
+
+        /* Commands */
+        .commands { display: grid; gap: 20px; margin-top: 24px; }
+
+        .cmd-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s;
+        }
+
+        .cmd-card:hover { border-color: var(--accent-dim); }
+
+        .cmd-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .cmd-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .cmd-flow {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            white-space: pre;
+            overflow-x: auto;
+            line-height: 1.8;
+        }
+
+        .cmd-flow .highlight { color: var(--accent); }
+
+        /* Archetypes */
+        .archetypes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 24px; }
+
+        .archetype {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            font-size: 13px;
+            transition: border-color 0.2s;
+        }
+
+        .archetype:hover { border-color: var(--accent-dim); }
+        .archetype-icon { font-size: 24px; margin-bottom: 8px; }
+        .archetype-name { font-weight: 600; }
+
+        /* What gets generated */
+        .output-tree {
+            font-size: 13px;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            white-space: pre;
+            overflow-x: auto;
+            line-height: 1.8;
+            margin-top: 24px;
+        }
+
+        .output-tree .dir { color: var(--accent); }
+        .output-tree .file { color: var(--text); }
+        .output-tree .comment { color: var(--text-muted); }
+
+        /* Ecosystem */
+        .ecosystem { display: grid; gap: 12px; margin-top: 24px; }
+
+        .eco-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-decoration: none;
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        .eco-card:hover { border-color: var(--accent-dim); }
+        .eco-icon { font-size: 20px; flex-shrink: 0; }
+        .eco-name { font-size: 14px; font-weight: 600; }
+        .eco-desc { font-size: 12px; color: var(--text-muted); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 28px; }
+            .hero { padding: 48px 0 40px; }
+            .archetypes { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <section class="hero">
+        <div class="hero-badge">Claude Code Plugin</div>
+        <h1>Stop starting from <span>scratch.</span></h1>
+        <p class="hero-sub">Forge scans your codebase and generates a complete Claude Code ecosystem — CLAUDE.md, primitives, agents, skills, and development plans.</p>
+    </section>
+
+    <section class="install-section">
+        <div class="install-cmd" onclick="copyInstall(this)">
+            /plugin marketplace add shavidze/forge
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>3 Commands</h2>
+        <p class="section-sub">Setup your project, plan your features, audit your config.</p>
+
+        <div class="commands">
+            <div class="cmd-card">
+                <div class="cmd-name">/forge:setup</div>
+                <div class="cmd-desc">Scan your project and generate the full .claude/ ecosystem. Detects your tech stack, extracts design tokens, recommends primitives and agents.</div>
+                <div class="cmd-flow"><span class="highlight">SCAN</span>      package.json, *.csproj, app.css, tsconfig...
+<span class="highlight">CONFIRM</span>   "Next.js 16 + Tailwind v4 + .NET 10 — right?"
+<span class="highlight">CUSTOMIZE</span> Pick primitives, agents, skills
+<span class="highlight">GENERATE</span>  CLAUDE.md + .claude/ folder
+<span class="highlight">RECOMMEND</span> Companion plugins for your project type</div>
+            </div>
+
+            <div class="cmd-card">
+                <div class="cmd-name">/forge:plan</div>
+                <div class="cmd-desc">Generate development plans with Sprint Contracts and dependency graphs. Proposes features based on your project archetype.</div>
+                <div class="cmd-flow"><span class="highlight">SCAN</span>      What exists? Auth? Pages? API?
+<span class="highlight">PROPOSE</span>   Feature breakdown from archetype
+<span class="highlight">CUSTOMIZE</span> Add, remove, reorder features
+<span class="highlight">GENERATE</span>  plans/v1/ + DEPENDENCY_GRAPH.md</div>
+            </div>
+
+            <div class="cmd-card">
+                <div class="cmd-name">/forge:audit</div>
+                <div class="cmd-desc">Audit your existing .claude/ setup. Find outdated versions, missing primitives, and gaps — then fix them.</div>
+                <div class="cmd-flow"><span class="highlight">COMPARE</span>   CLAUDE.md vs actual codebase
+<span class="highlight">REPORT</span>    🔴 Outdated  🟡 Missing  🟢 OK
+<span class="highlight">FIX</span>       Update all / selective / report only</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>5 Archetypes</h2>
+        <p class="section-sub">Forge knows what your project type needs.</p>
+
+        <div class="archetypes">
+            <div class="archetype">
+                <div class="archetype-icon">🖼</div>
+                <div class="archetype-name">Portfolio</div>
+            </div>
+            <div class="archetype">
+                <div class="archetype-icon">🏪</div>
+                <div class="archetype-name">Marketplace</div>
+            </div>
+            <div class="archetype">
+                <div class="archetype-icon">📊</div>
+                <div class="archetype-name">SaaS</div>
+            </div>
+            <div class="archetype">
+                <div class="archetype-icon">🛒</div>
+                <div class="archetype-name">E-Commerce</div>
+            </div>
+            <div class="archetype">
+                <div class="archetype-icon">⚡</div>
+                <div class="archetype-name">API-Only</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>What Gets Generated</h2>
+        <p class="section-sub">A complete .claude/ ecosystem, tailored to your actual code.</p>
+
+        <div class="output-tree"><span class="file">CLAUDE.md</span>                    <span class="comment">— Rules, stack, design system, agents table</span>
+<span class="dir">.claude/</span>
+├── <span class="dir">primitives/</span>              <span class="comment">— TAILWIND_FIRST, TYPESCRIPT_STRICT, ...</span>
+├── <span class="dir">agents/</span>                  <span class="comment">— ui-developer, code-reviewer, sql-agent</span>
+├── <span class="dir">skills/</span>                  <span class="comment">— tailwind-v4, explain-code, sanity-cms</span>
+├── <span class="dir">prompts/</span>                 <span class="comment">— new-component, new-page, new-hook</span>
+└── <span class="dir">compositions/</span>            <span class="comment">— new-feature, new-api-endpoint</span>
+<span class="dir">plans/</span>
+├── <span class="file">README.md</span>                <span class="comment">— Master plan with status table</span>
+└── <span class="dir">v1/</span>
+    ├── <span class="file">DEPENDENCY_GRAPH.md</span>  <span class="comment">— ASCII dependency tree</span>
+    └── <span class="dir">01-feature/</span>
+        ├── <span class="file">PLAN.md</span>          <span class="comment">— Sprint Contract with tasks</span>
+        └── <span class="file">dependencies.md</span>  <span class="comment">— Upstream/downstream deps</span></div>
+    </section>
+
+    <section class="section">
+        <h2>Ecosystem</h2>
+        <p class="section-sub">Forge recommends companion plugins based on your project type.</p>
+
+        <div class="ecosystem">
+            <a href="https://github.com/shavidze/market-lens" class="eco-card">
+                <div class="eco-icon">📊</div>
+                <div>
+                    <div class="eco-name">Market Lens</div>
+                    <div class="eco-desc">Product audit through Kotler's 4 marketing lenses</div>
+                </div>
+            </a>
+            <a href="https://github.com/shavidze/cross-lens" class="eco-card">
+                <div class="eco-icon">🔬</div>
+                <div>
+                    <div class="eco-name">Cross-Lens</div>
+                    <div class="eco-desc">Cross-discipline analysis — behavioral design, systems, game theory</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <p>Built by <a href="https://github.com/shavidze">shavidze</a> · <a href="https://shavidze.github.io/claude-plugins">All plugins</a> · <a href="https://github.com/shavidze/forge">GitHub</a></p>
+    </footer>
+</div>
+
+<script>
+function copyInstall(el) {
+    navigator.clipboard.writeText('/plugin marketplace add shavidze/forge').then(() => {
+        el.classList.add('copied');
+        const original = el.textContent;
+        el.textContent = '✓ Copied to clipboard';
+        setTimeout(() => {
+            el.textContent = original;
+            el.classList.remove('copied');
+        }, 2000);
+    });
+}
+</script>
+
+</body>
+</html>
