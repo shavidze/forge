@@ -1,0 +1,7 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "forge-marketplace",
+  "description": "Project scaffolding engine — stop starting from scratch",
+  "owner": { "name": "shavidze", "email": "shavidze@proton.me" },
+  "plugins": [{ "name": "forge", "description": "Generates CLAUDE.md, .claude/ ecosystem, and development plans by analyzing your codebase", "source": { "source": "github", "repo": "shavidze/forge" }, "author": { "name": "shavidze" }, "category": "productivity" }]
+}
